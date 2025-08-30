@@ -1,0 +1,59 @@
+Diagnostics:
+  Suppress:
+    # Common C++ warnings
+    - "unused-parameter"
+    - "unused-variable"
+    - "unused-but-set-variable"
+    - "unused-function"
+    - "deprecated-declarations"
+    - "sign-compare"
+    - "enum-conversion"
+    - "implicit-int-conversion"
+    - "shorten-64-to-32"
+
+    # Lambda and template issues
+    - "typecheck_nonviable_condition"        # Your main lambda issue
+    - "no-viable-conversion"
+    - "ovl_no_viable_member_function_in_call"
+    - "ovl_no_matching_member_function_call"
+
+    # ESP32/Arduino compiler-specific
+    - "drv_unknown_argument_with_suggestion"
+    - "drv_unknown_argument"
+    - "unknown-warning-option"
+    - "ignored-optimization-argument"
+
+    # Header and include issues
+    - "pp_file_not_found"                    # Missing ESP32 headers
+    - "pp_including_mainfile_in_preamble"
+    - "include_next_outside_header"
+    - "pragma_include_instead_of_import"
+
+    # Arduino/FreeRTOS specific
+    - "macro-redefined"
+    - "builtin-macro-redefined"
+    - "gnu-designator"
+    - "c99-designator"
+    - "gnu-zero-variadic-macro-arguments"
+
+    # Type conversion warnings common in embedded
+    - "conversion"
+    - "float-conversion"
+    - "double-promotion"
+    - "format-nonliteral"
+    - "format-security"
+
+  ClangTidy:
+    Remove: "*"                              # Disable all clang-tidy
+    Add: []
+
+
+
+  UnusedIncludes: None                       # Don't complain about includes
+
+
+CompileFlags:
+  Remove:
+    - "-mlongcalls"
+    - "-fno-tree-switch-conversion"
+    - "-fstrict-volatile-bitfields"

@@ -39,7 +39,7 @@ This directory contains the minimal Lua configuration needed to integrate Platfo
        "your-username/platformio_nvim_minimal",  -- Replace with your actual GitHub username/repo
        -- Remove 'dir' when using GitHub repo (Lazy will clone it automatically)
        ft = { "cpp", "dosini" },
-       cmd = { "PIOBuild", "PIOUpload", "PIOMonitor", "PIOClean" },
+       cmd = { "PIOBuild", "PIOUpload", "PIOMonitor", "PIOClean", "PIODBGen" },
        config = function()
          require("platformio_nvim_minimal.core").setup()
          require("platformio_nvim_minimal.lsp_setup").setup()
@@ -83,7 +83,7 @@ To share this plugin on GitHub:
      {
        "your-username/platformio_nvim_minimal",  -- Your GitHub repo
        ft = { "cpp", "dosini" },
-       cmd = { "PIOBuild", "PIOUpload", "PIOMonitor", "PIOClean" },
+       cmd = { "PIOBuild", "PIOUpload", "PIOMonitor", "PIOClean", "PIODBGen" },
        config = function()
          require("platformio_nvim_minimal.core").setup()
          require("platformio_nvim_minimal.lsp_setup").setup()
@@ -134,6 +134,27 @@ The configuration provides these key mappings (using `<leader>` which defaults t
 - `<leader>pu` - Upload project (`:PIOUpload`)
 - `<leader>pm` - Start serial monitor (`:PIOMonitor`)
 - `<leader>pc` - Clean project (`:PIOClean`)
+- `<leader>pd` - Generate compile_commands.json (`:PIODBGen`)
+
+## Clangd Integration
+
+This plugin provides enhanced clangd support for PlatformIO projects:
+
+### Compile Commands Generation
+- **Command**: `:PIODBGen` or `<leader>pd`
+- **Purpose**: Generates `compile_commands.json` using `pio run -t compiledb`
+- **Usage**: Run this command in your PlatformIO project root to create the compile commands file needed for clangd LSP to understand your project's build configuration.
+
+### Automatic .clangd File Creation
+- **Feature**: Automatically creates a `.clangd` configuration file in PlatformIO project roots if it doesn't exist.
+- **Configuration**: Suppresses common warnings and errors for embedded development (ESP32, Arduino, etc.).
+- **Customization**: Disable this feature by setting `vim.g.platformio_auto_clangd = false` in your Neovim config.
+- **Default**: Enabled by default.
+
+The `.clangd` file includes:
+- Suppressed diagnostics for common C++ warnings
+- Disabled clang-tidy checks
+- Removed problematic compile flags for embedded platforms
 
 #### File Type Specific
 - `<leader>as` - Insert Arduino setup() function (in .ino/.cpp files)
@@ -164,6 +185,14 @@ If you use a different leader key, set it before loading the plugin:
 vim.g.platformio_leader = "<space>"  -- Change to your preferred leader
 ```
 
+### Disable Auto .clangd Creation
+To disable automatic creation of `.clangd` files in PlatformIO projects:
+
+```lua
+-- In your init.lua or before the Lazy spec
+vim.g.platformio_auto_clangd = false  -- Disable auto .clangd creation
+```
+
 ### LSP Configuration
 The LSP setup assumes you have basic LSP infrastructure. If you use a different LSP manager (like lsp-zero, mason, etc.), integrate the clangd configuration accordingly.
 
@@ -182,9 +211,10 @@ Update any hardcoded paths in the configuration to match your setup.
 
 1. **File types not detected**: Ensure the `vim.filetype.add` calls are executed in `core.lua`
 2. **Commands not found**: Make sure PlatformIO is installed and in PATH
-3. **LSP not working**: Verify clangd is installed and LSP is properly configured in `lsp_setup.lua`
-4. **Key mappings conflict**: Check for conflicts with existing mappings; customize via `vim.g.platformio_leader`
-5. **Lazy loading issues**: Ensure the Lazy spec is correctly added and `:Lazy sync` has been run
+3. **LSP not working**: Verify clangd is installed and LSP is properly configured in `lsp_setup.lua`. Run `:PIODBGen` to generate `compile_commands.json` if needed.
+4. **.clangd file not created**: Check if `vim.g.platformio_auto_clangd` is not set to `false`. Ensure write permissions in the project directory.
+5. **Key mappings conflict**: Check for conflicts with existing mappings; customize via `vim.g.platformio_leader`
+6. **Lazy loading issues**: Ensure the Lazy spec is correctly added and `:Lazy sync` has been run
 
 ## Code Formatting
 
