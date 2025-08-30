@@ -1,41 +1,120 @@
-# Minimal PlatformIO Neovim Integration
+# Mi## Files Overview
 
-This directory contains the minimal Lua configuration needed to integrate PlatformIO development into an existing Neovim setup.
+- `lua/platformio_nvim_minimal/core.lua` - Core setup with filetype detection and PlatformIO commands
+- `lua/platformio_nvim_minimal/lsp_setup.lua` - LSP configuration for clangd
+- `lua/platformio_nvim_minimal/ft_cpp.lua` - Filetype-specific settings for C/C++ (.ino files)
+- `lua/platformio_nvim_minimal/ft_dosini.lua` - Filetype-specific settings for platformio.ini
+- `lazy_example.lua` - Example Lazy plugin spec
+- `.stylua.toml` - Lua code formatting configuration
+- `.github/workflows/stylua.yml` - GitHub Actions workflow for code formatting checks
+- `LICENSE` - MIT license
+- `.gitignore` - Git ignore rules
+- `LICENSE` - MIT license
+- `.gitignore` - Git ignore ruleslatformIO Neovim Integration
+
+This directory contains the minimal Lua configuration needed to integrate PlatformIO development into an existing Neovim setup, now compatible with [Lazy.nvim](https://github.com/folke/lazy.nvim) for lazy loading and modular management.
 
 ## Files Overview
 
-- `init.lua` - Main configuration with file type detection and PlatformIO commands
-- `ftplugin/cpp.lua` - Settings for C/C++ files (including .ino files)
-- `ftplugin/dosini.lua` - Settings for PlatformIO INI files
-- `lsp.lua` - LSP configuration for clangd (C/C++ language server)
+- `lua/platformio_nvim_minimal/core.lua` - Core setup with filetype detection and PlatformIO commands
+- `lua/platformio_nvim_minimal/lsp_setup.lua` - LSP configuration for clangd
+- `lua/platformio_nvim_minimal/ft_cpp.lua` - Filetype-specific settings for C/C++ (.ino files)
+- `lua/platformio_nvim_minimal/ft_dosini.lua` - Filetype-specific settings for platformio.ini
+- `lazy_example.lua` - Example Lazy.nvim plugin spec
 
 ## Integration Steps
 
-### 1. Copy Files to Your Neovim Config
+### Option 1: Lazy.nvim Integration (Recommended)
 
-Copy the contents of this directory to your Neovim configuration directory:
+1. **Copy Files to Your Neovim Config** (for local development):
+   ```bash
+   cp -r platformio_nvim_minimal/* ~/.config/nvim/
+   ```
 
-```bash
-# Assuming your Neovim config is at ~/.config/nvim/
-cp -r platformio_nvim_minimal/* ~/.config/nvim/
-```
+2. **Add to Lazy Config**:
+   Add the spec from `lazy_example.lua` to your `~/.config/nvim/lua/plugins.lua`:
+   ```lua
+   return {
+     {
+       "your-username/platformio_nvim_minimal",  -- Replace with your actual GitHub username/repo
+       -- Remove 'dir' when using GitHub repo (Lazy will clone it automatically)
+       ft = { "cpp", "dosini" },
+       cmd = { "PIOBuild", "PIOUpload", "PIOMonitor", "PIOClean" },
+       config = function()
+         require("platformio_nvim_minimal.core").setup()
+         require("platformio_nvim_minimal.lsp_setup").setup()
+       end,
+       dependencies = {
+         { "williamboman/mason.nvim", optional = true },
+         { "williamboman/mason-lspconfig.nvim", optional = true },
+       },
+       cond = function()
+         return vim.fn.executable("pio") == 1
+       end,
+     },
+   }
+   ```
 
-### 2. Source the Configuration
+3. **Sync Lazy**:
+   Run `:Lazy sync` in Neovim to install and load the plugin.
 
-Add the following to your main `init.lua`:
+#### Hosting on GitHub
+
+To share this plugin on GitHub:
+
+1. **Create a GitHub Repository**:
+   ```bash
+   # Initialize git repo
+   cd pio_setup/config/platformio_nvim_minimal
+   git init
+   git add .
+   git commit -m "Initial commit: PlatformIO Neovim integration"
+   
+   # Create GitHub repo and push
+   # Replace 'your-username' with your actual GitHub username
+   git remote add origin https://github.com/your-username/platformio_nvim_minimal.git
+   git push -u origin main
+   ```
+
+2. **Update Lazy Spec for GitHub**:
+   Users would then use your GitHub repo in their Lazy config:
+   ```lua
+   return {
+     {
+       "your-username/platformio_nvim_minimal",  -- Your GitHub repo
+       ft = { "cpp", "dosini" },
+       cmd = { "PIOBuild", "PIOUpload", "PIOMonitor", "PIOClean" },
+       config = function()
+         require("platformio_nvim_minimal.core").setup()
+         require("platformio_nvim_minimal.lsp_setup").setup()
+       end,
+       dependencies = {
+         { "williamboman/mason.nvim", optional = true },
+         { "williamboman/mason-lspconfig.nvim", optional = true },
+       },
+       cond = function()
+         return vim.fn.executable("pio") == 1
+       end,
+     },
+   }
+   ```
+
+3. **Add GitHub Release** (Optional):
+   Create a GitHub release for versioned releases:
+   ```bash
+   git tag v1.0.0
+   git push origin v1.0.0
+   ```
+   Then users can pin to specific versions: `"your-username/platformio_nvim_minimal@v1.0.0"`
+
+### Option 2: Manual Integration (Without Lazy)
+
+If you prefer not to use Lazy, you can source the modules manually:
 
 ```lua
--- PlatformIO integration
-require('platformio_nvim_minimal.init')
-require('platformio_nvim_minimal.lsp')
-```
-
-Or if you prefer to source the files directly:
-
-```lua
--- Source PlatformIO config
-vim.cmd('source ~/.config/nvim/platformio_nvim_minimal/init.lua')
-vim.cmd('source ~/.config/nvim/platformio_nvim_minimal/lsp.lua')
+-- In your init.lua
+require('platformio_nvim_minimal.core').setup()
+require('platformio_nvim_minimal.lsp_setup').setup()
 ```
 
 ### 3. Install Required Dependencies
@@ -78,7 +157,12 @@ The configuration provides these key mappings (using `<leader>` which defaults t
 ## Customization
 
 ### Change Leader Key
-If you use a different leader key, update the key mappings in the files accordingly.
+If you use a different leader key, set it before loading the plugin:
+
+```lua
+-- In your init.lua or before the Lazy spec
+vim.g.platformio_leader = "<space>"  -- Change to your preferred leader
+```
 
 ### LSP Configuration
 The LSP setup assumes you have basic LSP infrastructure. If you use a different LSP manager (like lsp-zero, mason, etc.), integrate the clangd configuration accordingly.
@@ -91,21 +175,47 @@ Update any hardcoded paths in the configuration to match your setup.
 - Neovim 0.8+
 - PlatformIO Core
 - clangd language server
-- Basic Neovim LSP configuration
+- Lazy.nvim plugin manager (for lazy loading)
+- Basic Neovim LSP configuration (optional, but recommended)
 
 ## Troubleshooting
 
-1. **File types not detected**: Ensure the `vim.filetype.add` calls are executed
+1. **File types not detected**: Ensure the `vim.filetype.add` calls are executed in `core.lua`
 2. **Commands not found**: Make sure PlatformIO is installed and in PATH
-3. **LSP not working**: Verify clangd is installed and LSP is properly configured
-4. **Key mappings conflict**: Check for conflicts with existing mappings
+3. **LSP not working**: Verify clangd is installed and LSP is properly configured in `lsp_setup.lua`
+4. **Key mappings conflict**: Check for conflicts with existing mappings; customize via `vim.g.platformio_leader`
+5. **Lazy loading issues**: Ensure the Lazy spec is correctly added and `:Lazy sync` has been run
 
-## Advanced Usage
+## Code Formatting
 
-For more advanced features, consider:
-- Installing additional plugins like `nvim-cmp` for completion
-- Adding more board configurations
-- Integrating with debugging tools
-- Setting up project templates
+This project uses [Stylua](https://github.com/JohnnyMorganz/Stylua) for Lua code formatting. The configuration is defined in `.stylua.toml`:
 
-This minimal setup provides the core functionality needed for PlatformIO development in Neovim.
+- **Column width**: 160 characters
+- **Indentation**: 2 spaces
+- **Line endings**: Unix
+- **Quote style**: Auto-prefer single quotes
+- **Call parentheses**: None
+
+### Formatting Commands
+
+To format the code locally:
+```bash
+# Install stylua (if not already installed)
+cargo install stylua
+
+# Format all Lua files
+stylua lua/
+
+# Check formatting without modifying files
+stylua --check lua/
+```
+
+The GitHub Actions workflow will automatically check formatting on pull requests.
+
+## Contributing
+
+Contributions are welcome! Please feel free to submit issues and pull requests on GitHub.
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

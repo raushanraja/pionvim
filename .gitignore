@@ -1,0 +1,29 @@
+# Compiled Lua bytecode
+*.luac
+
+# Neovim swap files
+*.swp
+*.swo
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+
+# Stylua config should be tracked
+!.stylua.toml
