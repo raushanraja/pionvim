@@ -104,11 +104,16 @@ vim.cmd 'packadd pionvim'
 ```lua
 -- In your init.lua
 require('pionvim').setup()      -- commands, filetype detection, keymaps
-require('pionvim').setup_lsp()  -- clangd LSP (requires nvim-lspconfig)
+require('pionvim').setup_lsp()  -- clangd LSP
 
 -- or both at once:
 -- require('pionvim').setup_all()
 ```
+
+`setup_lsp()` uses the modern `vim.lsp.config` / `vim.lsp.enable` API on
+Neovim 0.11+ with nvim-lspconfig v2, and falls back to the legacy
+`lspconfig.clangd.setup` on older versions. On the modern path, LSP keymaps
+are not registered by the plugin — add them via an `LspAttach` autocmd.
 
 ### Option 4: lazy.nvim
 
