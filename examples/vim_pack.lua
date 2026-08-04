@@ -15,6 +15,8 @@ vim.pack.add {
 -- so call setup explicitly. Code is usable directly after add().
 require('pionvim').setup_all()
 
--- Update later with: :packupdate
--- Remove with:        :packdel pionvim
+-- Update later:     vim.pack.update({ 'pionvim' }, { force = true })   (0.12.x)
+--                   :packupdate pionvim                                (0.13+)
+-- Remove:           vim.pack.del({ 'pionvim' })                        (0.12.x)
+--                   :packdel pionvim                                   (0.13+)
 -- Track nvim-pack-lock.json in your config repo to sync machines.

@@ -61,8 +61,8 @@ Restart Neovim (or run `:restart`) to install. Plugin management:
   `:lua vim.pack.update()` on 0.12.x (add `{ force = true }` to skip the
   confirmation buffer)
 - Update only this plugin: `:packupdate pionvim` or
-  `:lua vim.pack.update('pionvim', { force = true })`
-- Remove it from disk: `:packdel pionvim` or `:lua vim.pack.del('pionvim')`
+  `:lua vim.pack.update({ 'pionvim' }, { force = true })`
+- Remove it from disk: `:packdel pionvim` or `:lua vim.pack.del({ 'pionvim' })`
 - Check for pending updates: `vim.pack.get()`
 
 To pin a version, the repo must publish semver tags (e.g. `v1.0.0`):
