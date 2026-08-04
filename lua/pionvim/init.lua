@@ -35,10 +35,10 @@ function M.setup()
   vim.api.nvim_create_user_command('PIOClean', function()
     safe_run 'pio run --target clean'
   end, { desc = 'Clean build' })
-    vim.api.nvim_create_user_command('PIODBGen', function()
-      safe_run 'pio run --target compiledb'
-      vim.notify('compile_commands.json generated (for clangd)', vim.log.levels.INFO)
-    end, { desc = 'Generate compile_commands.json for clangd' })
+  vim.api.nvim_create_user_command('PIODBGen', function()
+    safe_run 'pio run --target compiledb'
+    vim.notify('compile_commands.json generated (for clangd)', vim.log.levels.INFO)
+  end, { desc = 'Generate compile_commands.json for clangd' })
 
   -- Key mappings (customizable via vim.g.platformio_leader)
   local leader = vim.g.platformio_leader or '<leader>'
@@ -130,6 +130,17 @@ CompileFlags:
         end
       end,
     })
+  end
+end
+
+function M.setup_lsp()
+  require('pionvim.lsp').setup()
+end
+
+function M.setup_all()
+  M.setup()
+  if pcall(require, 'lspconfig') then
+    M.setup_lsp()
   end
 end
 

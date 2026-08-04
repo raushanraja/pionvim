@@ -25,5 +25,6 @@ Thumbs.db
 *.tmp
 *.temp
 
-# Stylua config should be tracked
-!.stylua.toml
+# PlatformIO build artifacts (created in user projects by the plugin)
+.pio/
+compile_commands.json
