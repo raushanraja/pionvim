@@ -2,7 +2,8 @@
 
 A minimal Neovim plugin for [PlatformIO](https://platformio.org/) development
 (Arduino, ESP32, ESP8266, ...). It is designed around Neovim's **built-in
-package manager** (native packages) and remains compatible with
+plugin manager** (`vim.pack`, Neovim 0.12+) and classic native packages
+(Neovim 0.8+), and remains compatible with
 [lazy.nvim](https://github.com/folke/lazy.nvim).
 
 ## Features
@@ -31,13 +32,50 @@ package manager** (native packages) and remains compatible with
 | Dependency      | Version            | Notes                                        |
 | --------------- | ------------------ | -------------------------------------------- |
 | Neovim          | 0.8+               | Uses `vim.filetype.add` and `vim.keymap.set` |
+| Neovim `vim.pack` | 0.12+            | Only for the built-in plugin manager (Option 1) |
 | PlatformIO Core | latest (any recent)| `pip install platformio`; must be in `$PATH` |
 | clangd          | any recent         | Only required for LSP support                |
 | nvim-lspconfig  | latest             | Only required for LSP support                |
 
 ## Installation
 
-### Option 1: Built-in Package Manager (Recommended)
+### Option 1: Built-in Plugin Manager `vim.pack` (Recommended, Neovim 0.12+)
+
+Neovim 0.12 ships a built-in plugin manager ([`vim.pack`](https://neovim.io/doc/user/pack/#vim.pack),
+still experimental but stable for daily use). Add the plugin to your
+`init.lua` — see also [examples/vim_pack.lua](examples/vim_pack.lua):
+
+```lua
+vim.pack.add({
+  'https://github.com/raushanraja/pionvim',
+})
+
+-- During init.lua sourcing vim.pack does not source plugin/ files by
+-- default, so call setup explicitly. Code is usable directly after add().
+require('pionvim').setup_all()
+```
+
+Restart Neovim (or run `:restart`) to install. Plugin management commands:
+
+- `:packupdate` — update all plugins (review changes in the confirmation buffer, then `:write` to confirm)
+- `:packupdate pionvim` — update only this plugin
+- `:packdel pionvim` — remove it from disk
+- `vim.pack.get()` — check for pending updates
+
+To pin a version, the repo must publish semver tags (e.g. `v1.0.0`):
+
+```lua
+vim.pack.add({
+  { src = 'https://github.com/raushanraja/pionvim', version = vim.version.range('1.0') },
+})
+```
+
+The managed plugins are stored under `site/pack/core/opt/` in the data
+directory, with the state tracked in `nvim-pack-lock.json`. Commit that
+lockfile in your config repository to synchronize plugin revisions across
+machines (see [vim.pack docs](https://neovim.io/doc/user/pack/#vim.pack-examples)).
+
+### Option 2: Classic Native Packages (Neovim 0.8+)
 
 Clone into `pack/*/start/` so the plugin loads automatically on startup:
 
@@ -61,7 +99,7 @@ from your config:
 vim.cmd 'packadd pionvim'
 ```
 
-### Option 2: Manual Setup
+### Option 3: Manual Setup
 
 ```lua
 -- In your init.lua
@@ -72,7 +110,7 @@ require('pionvim').setup_lsp()  -- clangd LSP (requires nvim-lspconfig)
 -- require('pionvim').setup_all()
 ```
 
-### Option 3: lazy.nvim
+### Option 4: lazy.nvim
 
 See [examples/lazy.lua](examples/lazy.lua) for a spec you can drop into your
 lazy plugin configuration.
@@ -182,7 +220,8 @@ vim.g.pionvim_auto_setup = false             -- disable auto-setup; call setup_a
 ├── Makefile                      Development tasks: `make fmt`, `make check`
 ├── README.md
 ├── examples/
-│   └── lazy.lua                  Example lazy.nvim plugin spec
+│   ├── lazy.lua                  Example lazy.nvim plugin spec
+│   └── vim_pack.lua              Example vim.pack (built-in) integration
 ├── ftplugin/
 │   ├── cpp.lua                   Auto-loaded for cpp/.ino buffers (snippets)
 │   └── dosini.lua                Auto-loaded for platformio.ini buffers (snippets)
@@ -231,7 +270,9 @@ nvim --headless -u NONE --cmd "set rtp+=$PWD" -c "lua require('pionvim').setup_a
    is not `false`, and that the project directory is writable.
 5. **Key mapping conflicts** — customize the leader prefix with
    `vim.g.platformio_leader`.
-6. **Native package not loading** — confirm the clone is in `pack/*/start/`
+6. **`vim.pack` plugin not installed** — confirm Neovim 0.12+, restart after
+   editing `vim.pack.add()`, and run `:packupdate` to sync.
+7. **Native package not loading** — confirm the clone is in `pack/*/start/`
    (auto-load) or that `packadd pionvim` runs for `pack/*/opt/`.
 
 ## Contributing
